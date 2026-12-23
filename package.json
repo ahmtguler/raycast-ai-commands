@@ -17,7 +17,7 @@
       "name": "quick-ai",
       "icon": "quick-ai.png",
       "title": "Quick AI",
-      "description": "Ask a question and read the answer in Raycast, with follow-ups when you need them.",
+      "description": "Chat with AI in Raycast. Type a question, read the answer and keep typing to reply.",
       "mode": "view",
       "arguments": [
         {

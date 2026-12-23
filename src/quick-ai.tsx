@@ -1,14 +1,7 @@
-import { type LaunchProps, useNavigation } from "@raycast/api";
-import { Conversation, QuestionInput } from "./lib/conversation";
+import type { LaunchProps } from "@raycast/api";
+import { Chat } from "./lib/chat";
 
-export default function Command({
-  arguments: { question },
-  fallbackText,
-}: LaunchProps<{ arguments: { question?: string } }>) {
-  const { push } = useNavigation();
-  const text = (question || fallbackText || "").trim();
-  if (text) return <Conversation question={text} />;
-  return (
-    <QuestionInput placeholder="Ask anything…" onSubmit={(question) => push(<Conversation question={question} />)} />
-  );
+export default function Command(props: LaunchProps<{ arguments: { question?: string } }>) {
+  const question = (props.arguments.question || props.fallbackText || "").trim();
+  return <Chat question={question || undefined} />;
 }

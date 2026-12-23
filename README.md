@@ -5,7 +5,7 @@ you already pay for. No API key and no extra subscription.
 
 | Command | What it does |
 | --- | --- |
-| Quick AI | Answers a question in Raycast, with web search and follow-ups |
+| Quick AI | A quick chat in Raycast with web search: type, press Return, keep typing to reply |
 | Quick Fix | Fixes the whole text field, or the selection if there is one |
 | Fix Grammar | Fixes the selected text and replaces it |
 | Fix Grammar with Preview | Shows the changes in red and green first |
