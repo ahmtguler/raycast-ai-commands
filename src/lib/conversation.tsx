@@ -133,17 +133,19 @@ export function Conversation({ question }: { question: string }) {
 
 /** The newest answer comes first, because the view can't scroll down by itself. */
 function render(turns: Turn[], isLoading: boolean, error?: string): string {
-  return turns
+  const markdown = turns
     .map(({ question, answer }, index) => {
       const isLast = index === turns.length - 1;
       const parts = [`### ${literalMarkdown(question.replace(/\s+/g, " "))}`];
-      if (answer) parts.push(withoutImages(answer));
+      if (answer) parts.push(answer);
       if (isLast && error) parts.push(`**Couldn't get an answer**\n\n${literalMarkdown(error)}`);
       else if (!answer) parts.push(isLast && isLoading ? "*Thinking…*" : "*Stopped*");
       return parts.join("\n\n");
     })
     .reverse()
     .join("\n\n---\n\n");
+  // Checked as one document, because a code block left open in one answer runs into the next.
+  return withoutImages(markdown);
 }
 
 function transcript(turns: Turn[]): string {
