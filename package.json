@@ -1,0 +1,205 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "ai-commands",
+  "title": "AI Commands",
+  "description": "Fix grammar and improve writing in any Mac app with your Claude subscription, and preview the changes before replacing your text.",
+  "icon": "extension-plum.png",
+  "author": "ahmet",
+  "platforms": [
+    "macOS"
+  ],
+  "categories": [
+    "Productivity"
+  ],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "quick-fix",
+      "icon": "grammar-plum.png",
+      "title": "Quick Fix",
+      "description": "Fix spelling and grammar in the whole text field, or in the selection if there is one, and replace it instantly.",
+      "mode": "no-view",
+      "preferences": [
+        {
+          "name": "preferSelection",
+          "title": "Selection",
+          "label": "Prefer selection",
+          "description": "When text is selected, fix only that. Turn this off to always fix the whole field.",
+          "type": "checkbox",
+          "required": false,
+          "default": true
+        }
+      ]
+    },
+    {
+      "name": "fix-grammar",
+      "icon": "grammar-plum.png",
+      "title": "Fix Grammar",
+      "description": "Fix spelling and grammar in the selected text and replace it instantly.",
+      "mode": "no-view"
+    },
+    {
+      "name": "fix-grammar-preview",
+      "icon": "grammar-plum.png",
+      "title": "Fix Grammar with Preview",
+      "description": "Fix spelling and grammar in the selected text and show what changed before replacing it.",
+      "mode": "view"
+    },
+    {
+      "name": "improve-writing",
+      "icon": "improve-plum.png",
+      "title": "Improve Writing",
+      "description": "Rewrite the selected text to read better and replace it instantly.",
+      "mode": "no-view"
+    },
+    {
+      "name": "improve-writing-preview",
+      "icon": "improve-plum.png",
+      "title": "Improve Writing with Preview",
+      "description": "Rewrite the selected text to read better and preview it before replacing it.",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "grammarModel",
+      "title": "Fix Grammar Model",
+      "description": "The model for Fix Grammar, with and without preview. Each option follows the latest version of that model.",
+      "type": "dropdown",
+      "required": false,
+      "default": "haiku",
+      "data": [
+        {
+          "title": "Haiku",
+          "value": "haiku"
+        },
+        {
+          "title": "Sonnet",
+          "value": "sonnet"
+        },
+        {
+          "title": "Opus",
+          "value": "opus"
+        },
+        {
+          "title": "Fable",
+          "value": "fable"
+        }
+      ]
+    },
+    {
+      "name": "grammarEffort",
+      "title": "Fix Grammar Reasoning",
+      "description": "How much the model thinks before answering in Fix Grammar. Higher levels can be slower and use more of your plan.",
+      "type": "dropdown",
+      "required": false,
+      "default": "low",
+      "data": [
+        {
+          "title": "Low",
+          "value": "low"
+        },
+        {
+          "title": "Medium",
+          "value": "medium"
+        },
+        {
+          "title": "High",
+          "value": "high"
+        },
+        {
+          "title": "Extra High",
+          "value": "xhigh"
+        },
+        {
+          "title": "Max",
+          "value": "max"
+        }
+      ]
+    },
+    {
+      "name": "improveModel",
+      "title": "Improve Writing Model",
+      "description": "The model for Improve Writing, with and without preview. Each option follows the latest version of that model.",
+      "type": "dropdown",
+      "required": false,
+      "default": "sonnet",
+      "data": [
+        {
+          "title": "Haiku",
+          "value": "haiku"
+        },
+        {
+          "title": "Sonnet",
+          "value": "sonnet"
+        },
+        {
+          "title": "Opus",
+          "value": "opus"
+        },
+        {
+          "title": "Fable",
+          "value": "fable"
+        }
+      ]
+    },
+    {
+      "name": "improveEffort",
+      "title": "Improve Writing Reasoning",
+      "description": "How much the model thinks before answering in Improve Writing. Higher levels can be slower and use more of your plan.",
+      "type": "dropdown",
+      "required": false,
+      "default": "low",
+      "data": [
+        {
+          "title": "Low",
+          "value": "low"
+        },
+        {
+          "title": "Medium",
+          "value": "medium"
+        },
+        {
+          "title": "High",
+          "value": "high"
+        },
+        {
+          "title": "Extra High",
+          "value": "xhigh"
+        },
+        {
+          "title": "Max",
+          "value": "max"
+        }
+      ]
+    },
+    {
+      "name": "claudePath",
+      "title": "Claude Code Path",
+      "description": "Path to the claude command.",
+      "type": "textfield",
+      "required": false,
+      "default": "~/.local/bin/claude"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.18.1",
+    "@raycast/utils": "^2.3.3",
+    "diff": "^9.0.0"
+  },
+  "scripts": {
+    "dev": "ray develop",
+    "build": "ray build",
+    "typecheck": "tsc --noEmit",
+    "lint": "ray lint",
+    "fix-lint": "ray lint --fix"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.2.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
+    "typescript": "~5.9"
+  }
+}

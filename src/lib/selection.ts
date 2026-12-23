@@ -1,0 +1,32 @@
+import { getSelectedText } from "@raycast/api";
+import { runAppleScript } from "@raycast/utils";
+
+const MAX_FIELD_LENGTH = 10_000;
+const RIGHT_ARROW = 124;
+
+export async function readSelection(): Promise<string> {
+  const text = await getSelectedText().catch(() => "");
+  if (!text.trim()) throw new Error("Select some text first");
+  return text;
+}
+
+/** Select everything in the focused field and return it. The text stays selected. */
+export async function selectField(): Promise<string> {
+  await press('keystroke "a" using command down');
+  const text = await getSelectedText().catch(() => "");
+  if (!text.trim()) throw new Error("No text found in this field");
+  return text;
+}
+
+/** Read the whole field, leaving the cursor at its end so that typing can't erase the text. */
+export async function readField(): Promise<string> {
+  const text = await selectField();
+  await press(`key code ${RIGHT_ARROW}`);
+  // Select All in an editor or on a web page takes the whole document, which is never meant here.
+  if (text.length > MAX_FIELD_LENGTH) throw new Error("This field is too long. Select the part to fix.");
+  return text;
+}
+
+async function press(keys: string) {
+  await runAppleScript(`tell application "System Events" to ${keys}\ndelay 0.1`);
+}
