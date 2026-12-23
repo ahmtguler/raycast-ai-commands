@@ -1,5 +1,5 @@
 import { Clipboard, closeMainWindow, getFrontmostApplication, showHUD, showToast, Toast } from "@raycast/api";
-import { rewrite } from "./claude";
+import { rewrite } from "./rewrite";
 import type { Task } from "./prompts";
 import { readField, readSelection, selectField } from "./selection";
 

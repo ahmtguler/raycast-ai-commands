@@ -1,9 +1,9 @@
 {
   "$schema": "https://www.raycast.com/schemas/extension.json",
-  "name": "ai-commands",
-  "title": "AI Commands",
-  "description": "Fix grammar and improve writing in any Mac app with your Claude subscription, and preview the changes before replacing your text.",
-  "icon": "extension-plum.png",
+  "name": "relay-ai",
+  "title": "Relay AI",
+  "description": "Ask quick questions, fix grammar and improve writing in any Mac app, using the Claude or ChatGPT plan you already have.",
+  "icon": "icon.png",
   "author": "ahmet",
   "platforms": [
     "macOS"
@@ -14,8 +14,106 @@
   "license": "MIT",
   "commands": [
     {
+      "name": "quick-ai",
+      "icon": "quick-ai.png",
+      "title": "Quick AI",
+      "description": "Ask a question and read the answer in Raycast, with follow-ups when you need them.",
+      "mode": "view",
+      "arguments": [
+        {
+          "name": "question",
+          "placeholder": "Ask anything…",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "preferences": [
+        {
+          "name": "quickModel",
+          "title": "Quick AI Model",
+          "description": "The AI service and model for Quick AI.",
+          "type": "dropdown",
+          "required": false,
+          "default": "claude:sonnet",
+          "data": [
+            {
+              "title": "Claude Haiku",
+              "value": "claude:haiku"
+            },
+            {
+              "title": "Claude Sonnet",
+              "value": "claude:sonnet"
+            },
+            {
+              "title": "Claude Opus",
+              "value": "claude:opus"
+            },
+            {
+              "title": "Claude Fable",
+              "value": "claude:fable"
+            },
+            {
+              "title": "ChatGPT Default",
+              "value": "chatgpt:"
+            },
+            {
+              "title": "ChatGPT GPT-6 Luna",
+              "value": "chatgpt:gpt-6-luna"
+            },
+            {
+              "title": "ChatGPT GPT-6.2 Sol",
+              "value": "chatgpt:gpt-6.2-sol"
+            },
+            {
+              "title": "ChatGPT GPT-6.3 Astra",
+              "value": "chatgpt:gpt-6.3-astra"
+            }
+          ]
+        },
+        {
+          "name": "quickEffort",
+          "title": "Quick AI Reasoning",
+          "description": "How much the model thinks before answering. Higher levels can be slower and use more of your plan.",
+          "type": "dropdown",
+          "required": false,
+          "default": "low",
+          "data": [
+            {
+              "title": "Low",
+              "value": "low"
+            },
+            {
+              "title": "Medium",
+              "value": "medium"
+            },
+            {
+              "title": "High",
+              "value": "high"
+            },
+            {
+              "title": "Extra High",
+              "value": "xhigh"
+            },
+            {
+              "title": "Max",
+              "value": "max"
+            }
+          ]
+        },
+        {
+          "name": "webSearch",
+          "title": "Web",
+          "label": "Search the web when needed",
+          "description": "Let the model look up recent information.",
+          "type": "checkbox",
+          "required": false,
+          "default": true
+        }
+      ]
+    },
+    {
       "name": "quick-fix",
-      "icon": "grammar-plum.png",
+      "icon": "fix.png",
       "title": "Quick Fix",
       "description": "Fix spelling and grammar in the whole text field, or in the selection if there is one, and replace it instantly.",
       "mode": "no-view",
@@ -33,28 +131,28 @@
     },
     {
       "name": "fix-grammar",
-      "icon": "grammar-plum.png",
+      "icon": "fix.png",
       "title": "Fix Grammar",
       "description": "Fix spelling and grammar in the selected text and replace it instantly.",
       "mode": "no-view"
     },
     {
       "name": "fix-grammar-preview",
-      "icon": "grammar-plum.png",
+      "icon": "fix.png",
       "title": "Fix Grammar with Preview",
       "description": "Fix spelling and grammar in the selected text and show what changed before replacing it.",
       "mode": "view"
     },
     {
       "name": "improve-writing",
-      "icon": "improve-plum.png",
+      "icon": "improve.png",
       "title": "Improve Writing",
       "description": "Rewrite the selected text to read better and replace it instantly.",
       "mode": "no-view"
     },
     {
       "name": "improve-writing-preview",
-      "icon": "improve-plum.png",
+      "icon": "improve.png",
       "title": "Improve Writing with Preview",
       "description": "Rewrite the selected text to read better and preview it before replacing it.",
       "mode": "view"
@@ -64,33 +162,49 @@
     {
       "name": "grammarModel",
       "title": "Fix Grammar Model",
-      "description": "The model for Fix Grammar, with and without preview. Each option follows the latest version of that model.",
+      "description": "The AI service and model for Quick Fix and Fix Grammar.",
       "type": "dropdown",
       "required": false,
-      "default": "haiku",
+      "default": "claude:haiku",
       "data": [
         {
-          "title": "Haiku",
-          "value": "haiku"
+          "title": "Claude Haiku",
+          "value": "claude:haiku"
         },
         {
-          "title": "Sonnet",
-          "value": "sonnet"
+          "title": "Claude Sonnet",
+          "value": "claude:sonnet"
         },
         {
-          "title": "Opus",
-          "value": "opus"
+          "title": "Claude Opus",
+          "value": "claude:opus"
         },
         {
-          "title": "Fable",
-          "value": "fable"
+          "title": "Claude Fable",
+          "value": "claude:fable"
+        },
+        {
+          "title": "ChatGPT Default",
+          "value": "chatgpt:"
+        },
+        {
+          "title": "ChatGPT GPT-6 Luna",
+          "value": "chatgpt:gpt-6-luna"
+        },
+        {
+          "title": "ChatGPT GPT-6.2 Sol",
+          "value": "chatgpt:gpt-6.2-sol"
+        },
+        {
+          "title": "ChatGPT GPT-6.3 Astra",
+          "value": "chatgpt:gpt-6.3-astra"
         }
       ]
     },
     {
       "name": "grammarEffort",
       "title": "Fix Grammar Reasoning",
-      "description": "How much the model thinks before answering in Fix Grammar. Higher levels can be slower and use more of your plan.",
+      "description": "How much the model thinks before answering. Higher levels can be slower and use more of your plan.",
       "type": "dropdown",
       "required": false,
       "default": "low",
@@ -120,33 +234,49 @@
     {
       "name": "improveModel",
       "title": "Improve Writing Model",
-      "description": "The model for Improve Writing, with and without preview. Each option follows the latest version of that model.",
+      "description": "The AI service and model for Improve Writing.",
       "type": "dropdown",
       "required": false,
-      "default": "sonnet",
+      "default": "claude:sonnet",
       "data": [
         {
-          "title": "Haiku",
-          "value": "haiku"
+          "title": "Claude Haiku",
+          "value": "claude:haiku"
         },
         {
-          "title": "Sonnet",
-          "value": "sonnet"
+          "title": "Claude Sonnet",
+          "value": "claude:sonnet"
         },
         {
-          "title": "Opus",
-          "value": "opus"
+          "title": "Claude Opus",
+          "value": "claude:opus"
         },
         {
-          "title": "Fable",
-          "value": "fable"
+          "title": "Claude Fable",
+          "value": "claude:fable"
+        },
+        {
+          "title": "ChatGPT Default",
+          "value": "chatgpt:"
+        },
+        {
+          "title": "ChatGPT GPT-6 Luna",
+          "value": "chatgpt:gpt-6-luna"
+        },
+        {
+          "title": "ChatGPT GPT-6.2 Sol",
+          "value": "chatgpt:gpt-6.2-sol"
+        },
+        {
+          "title": "ChatGPT GPT-6.3 Astra",
+          "value": "chatgpt:gpt-6.3-astra"
         }
       ]
     },
     {
       "name": "improveEffort",
       "title": "Improve Writing Reasoning",
-      "description": "How much the model thinks before answering in Improve Writing. Higher levels can be slower and use more of your plan.",
+      "description": "How much the model thinks before answering. Higher levels can be slower and use more of your plan.",
       "type": "dropdown",
       "required": false,
       "default": "low",
@@ -176,10 +306,18 @@
     {
       "name": "claudePath",
       "title": "Claude Code Path",
-      "description": "Path to the claude command.",
+      "description": "Path to the claude command. Leave empty to find it automatically.",
       "type": "textfield",
       "required": false,
-      "default": "~/.local/bin/claude"
+      "placeholder": "/opt/homebrew/bin/claude"
+    },
+    {
+      "name": "codexPath",
+      "title": "Codex Path",
+      "description": "Path to the codex command. Leave empty to find it automatically.",
+      "type": "textfield",
+      "required": false,
+      "placeholder": "/opt/homebrew/bin/codex"
     }
   ],
   "dependencies": {

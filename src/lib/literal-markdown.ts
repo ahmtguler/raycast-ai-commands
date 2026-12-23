@@ -13,3 +13,8 @@ export function literalMarkdown(text: string): string {
       .replace(/^ {2}$/gm, "\u00a0  ")
   );
 }
+
+/** Keep the formatting of an answer, but never load an image from the web to show it. */
+export function withoutImages(markdown: string): string {
+  return markdown.replace(/!(?=\[)/g, "").replace(/<(?=\s*(img|picture|source|video|audio|iframe|svg)\b)/gi, "&lt;");
+}

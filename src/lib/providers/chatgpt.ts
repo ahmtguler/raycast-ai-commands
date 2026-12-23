@@ -1,0 +1,42 @@
+import type { Provider } from "./types";
+
+// Codex is a coding agent. These are the parts that act on the computer or slow down a plain answer.
+const DISABLED = [
+  ...["shell_tool", "unified_exec", "view_image", "image_generation", "browser_use", "computer_use"],
+  ...["apps", "plugins", "hooks", "goals", "tool_suggest"],
+];
+
+export const chatgpt: Provider = {
+  name: "ChatGPT",
+  command: "codex",
+  pathPreference: "codexPath",
+  signIn: "codex login",
+  apiKeys: ["OPENAI_API_KEY", "CODEX_API_KEY"],
+
+  args({ model, effort, systemFile, webSearch }) {
+    return [
+      ...["exec", "--json", "--color", "never"],
+      ...(model ? ["--model", model] : []),
+      ...["--effort", effort, "--config", `model_instructions_file=${JSON.stringify(systemFile)}`],
+      ...["--web-search", webSearch ? "live" : "disabled", "--sandbox", "read-only", "--no-subagents"],
+      ...DISABLED.flatMap((feature) => ["--disable", feature]),
+      // No settings, rules or saved session.
+      ...["--ignore-user-config", "--ignore-rules", "--ephemeral", "--skip-git-repo-check", "-"],
+    ];
+  },
+
+  parse(line) {
+    if (line.type === "item.completed" && line.item.type === "agent_message") return { replace: line.item.text };
+    if (line.type === "turn.failed") return { error: readable(line.error.message) };
+    return undefined;
+  },
+};
+
+/** API errors arrive as JSON inside the message. */
+function readable(message: string): string {
+  try {
+    return JSON.parse(message).error.message ?? message;
+  } catch {
+    return message;
+  }
+}

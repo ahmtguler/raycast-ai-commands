@@ -1,7 +1,7 @@
 import { Action, ActionPanel, Detail, environment, Icon, openExtensionPreferences, Keyboard } from "@raycast/api";
 import { usePromise } from "@raycast/utils";
 import { useRef, useState } from "react";
-import { rewrite } from "./claude";
+import { rewrite } from "./rewrite";
 import { diffImage } from "./diff-image";
 import { literalMarkdown } from "./literal-markdown";
 import type { Task } from "./prompts";

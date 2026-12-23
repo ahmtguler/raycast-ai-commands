@@ -1,11 +1,11 @@
-# AI Commands
+# Relay AI
 
-A Raycast extension that fixes grammar and improves writing in any Mac app. It
-runs through [Claude Code](https://code.claude.com/docs), so it uses the Claude
-plan you already have. No API key is needed.
+Quick answers, grammar fixes and better writing in any Mac app, using the AI plan
+you already pay for. No API key and no extra subscription.
 
 | Command | What it does |
 | --- | --- |
+| Quick AI | Answers a question in Raycast, with web search and follow-ups |
 | Quick Fix | Fixes the whole text field, or the selection if there is one |
 | Fix Grammar | Fixes the selected text and replaces it |
 | Fix Grammar with Preview | Shows the changes in red and green first |
@@ -14,25 +14,35 @@ plan you already have. No API key is needed.
 
 ## Setup
 
-1. Install Claude Code and sign in by running `claude` once in a terminal.
-2. If `claude` is not at `~/.local/bin/claude`, set its path in the extension's
-   settings. `which claude` prints it.
-3. Assign hotkeys to the commands you use. Double right Shift suits Quick Fix, but
-   Raycast's own Quick Fix uses it by default, so remove it there first.
+Each AI service is reached through its own command line tool, which keeps your
+sign-in. Set up the ones you want to use:
 
-Quick Fix presses ⌘A for you, so macOS may ask to let Raycast control System
-Events the first time.
+| Service | Install | Sign in |
+| --- | --- | --- |
+| Claude | [Claude Code](https://code.claude.com/docs) | run `claude` |
+| ChatGPT | [Codex CLI](https://developers.openai.com/codex/cli) | run `codex login` |
+
+Then pick a model for each job in the extension's settings. You can mix services,
+such as one for quick fixes and another for questions. If a tool isn't found
+automatically, set its path there too.
+
+### Shortcuts
+
+- **Quick AI:** assign a hotkey, or run **Add to Fallbacks** on it from Raycast's
+  Action Panel to send anything you type in Raycast straight to it.
+- **Quick Fix:** double right Shift works well. Raycast's own Quick Fix uses it by
+  default, so remove it there first. The command presses ⌘A for you, so macOS may
+  ask to let Raycast control System Events.
 
 ## Good to know
 
-- Fix Grammar and Improve Writing have their own model and reasoning settings.
-  Quick Fix uses the Fix Grammar ones.
+- Quick Fix uses the Fix Grammar model.
 - Results are pasted as plain text, so bold text and links in the replaced part
   are lost.
 - If you switch apps or, with Quick Fix, edit the field while it runs, the result
   is copied instead of pasted.
-- Your text is sent to Anthropic through Claude Code and counts toward your plan's
-  usage limits. `ANTHROPIC_API_KEY` is ignored.
+- Your text is sent to the service you choose and counts toward that plan's usage
+  limits. API keys in your environment are ignored.
 
 ## Development
 
@@ -44,5 +54,6 @@ npm run dev
 Stop it with Ctrl+C once it has built; the extension stays in Raycast. Run
 `npm run lint` and `npm run build` before committing.
 
-Prompts are in `src/lib/prompts.ts`. Everything specific to Claude is in
-`src/lib/claude.ts` and the settings in `package.json`.
+To add a service, describe its command line tool in a new file in
+`src/lib/providers`, list it in `index.ts` there, and add its models to the
+settings in `package.json`. Prompts are in `src/lib/prompts.ts`.

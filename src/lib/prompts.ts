@@ -11,3 +11,10 @@ export const PROMPTS = {
 };
 
 export type Task = keyof typeof PROMPTS;
+
+export function quickAIPrompt(): string {
+  const today = new Date().toLocaleDateString("en-US", { dateStyle: "full" });
+  return `You answer quick questions in a small launcher window. Today is ${today}.
+Start with the answer. Keep it short unless the question needs detail. Use Markdown when it helps, in the language of the question.
+If a web search tool is available, use it only when the answer depends on recent or changing information.`;
+}
