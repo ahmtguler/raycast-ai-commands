@@ -144,7 +144,6 @@ function render(turns: Turn[], isLoading: boolean, error?: string): string {
     })
     .reverse()
     .join("\n\n---\n\n");
-  // Checked as one document, because a code block left open in one answer runs into the next.
   return withoutImages(markdown);
 }
 
