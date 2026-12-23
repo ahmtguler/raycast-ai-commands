@@ -1,4 +1,13 @@
-import { Action, ActionPanel, getPreferenceValues, Icon, Keyboard, List, openCommandPreferences } from "@raycast/api";
+import {
+  Action,
+  ActionPanel,
+  clearSearchBar,
+  getPreferenceValues,
+  Icon,
+  Keyboard,
+  List,
+  openCommandPreferences,
+} from "@raycast/api";
 import { useEffect, useRef, useState } from "react";
 import { ask } from "./ask";
 import { literalMarkdown, withoutImages } from "./literal-markdown";
@@ -21,6 +30,7 @@ export function Chat({ question }: { question?: string }) {
   const [text, setText] = useState("");
   const [turns, setTurns] = useState<Turn[]>(() => (question ? [newTurn(1, question)] : []));
   const [selectedId, setSelectedId] = useState(turns[0]?.id);
+  const prefilled = useRef(question);
   const nextId = useRef(2);
   const request = useRef<AbortController>(null);
   const latest = turns.at(-1);
@@ -31,6 +41,14 @@ export function Chat({ question }: { question?: string }) {
     if (latest) run(latest, []);
     return () => request.current?.abort();
   }, []);
+
+  // Raycast fills the search bar with the text that opened the chat, which has already been sent.
+  useEffect(() => {
+    if (!draft || draft !== prefilled.current) return;
+    prefilled.current = undefined;
+    setText("");
+    clearSearchBar();
+  }, [draft]);
 
   function update(id: string, changes: Partial<Turn>) {
     setTurns((turns) => turns.map((turn) => (turn.id === id ? { ...turn, ...changes } : turn)));
