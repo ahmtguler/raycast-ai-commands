@@ -1,14 +1,16 @@
 import { environment, getPreferenceValues } from "@raycast/api";
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir, userInfo } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
+import { promisify } from "node:util";
 import { providers } from "./providers";
 import type { Provider } from "./providers/types";
 
 const TIMEOUT_MS = 180_000;
+const LOOKUP_TIMEOUT_MS = 5_000;
 // Raycast doesn't load the shell profile, so tools installed by these are not on its PATH.
 const FOLDERS = [
   ...[".local/bin", ".bun/bin", ".npm-global/bin", ".volta/bin"].map((folder) => join(homedir(), folder)),
@@ -31,18 +33,25 @@ interface Options {
 }
 
 export async function ask(question: Question, { signal, onText }: Options = {}): Promise<string> {
-  const [id, ...model] = question.model.split(":");
+  const [id, name] = question.model.split(":");
   const provider = providers[id];
   if (!provider) throw new Error(`Unknown model "${question.model}". Choose another in the extension settings.`);
 
   const command = findCommand(provider);
   const { system, effort, webSearch = false } = question;
-  const args = provider.args({ model: model.join(":"), effort, system, systemFile: saveSystem(system), webSearch });
+  const systemFile = saveSystem(system);
+  const env = environmentFor(provider, command);
+  const run = async (args: string[]) => {
+    const options = { cwd: environment.supportPath, env, signal, timeout: LOOKUP_TIMEOUT_MS, maxBuffer: 20_000_000 };
+    return (await promisify(execFile)(command, args, options)).stdout;
+  };
+  const model = provider.resolveModel ? await provider.resolveModel(name, run) : name;
+  const args = provider.args({ model, effort, system, systemFile, webSearch });
 
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       cwd: environment.supportPath,
-      env: environmentFor(provider, command),
+      env,
       signal,
       timeout: TIMEOUT_MS,
     });

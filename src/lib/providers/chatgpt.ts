@@ -13,6 +13,22 @@ export const chatgpt: Provider = {
   signIn: "codex login",
   apiKeys: ["OPENAI_API_KEY", "CODEX_API_KEY"],
 
+  /** Codex only knows full names, such as "gpt-6.2-sol", so find the newest version of "sol". */
+  async resolveModel(name, run) {
+    try {
+      const { models } = JSON.parse(await run(["debug", "models"])) as {
+        models: { slug: string; visibility: string }[];
+      };
+      const versions = models
+        .filter(({ slug, visibility }) => visibility === "list" && slug.startsWith("gpt-") && slug.endsWith(`-${name}`))
+        .map(({ slug }) => slug)
+        .sort((a, b) => b.localeCompare(a, "en", { numeric: true }));
+      return versions[0] ?? "";
+    } catch {
+      return ""; // Codex then uses its own default model.
+    }
+  },
+
   args({ model, effort, systemFile, webSearch }) {
     return [
       ...["exec", "--json", "--color", "never"],

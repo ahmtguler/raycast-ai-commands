@@ -23,6 +23,8 @@ export interface Provider {
   signIn: string;
   /** API keys that would be billed instead of the user's plan. */
   apiKeys: string[];
+  /** Turn a name from the settings, such as "sol", into one the CLI accepts, when it has no short names itself. */
+  resolveModel?(name: string, run: (args: string[]) => Promise<string>): Promise<string>;
   args(request: ProviderRequest): string[];
   /** Read one JSON line of output. The prompt itself is sent through stdin. */
   parse(line: any): ProviderEvent | undefined; // eslint-disable-line @typescript-eslint/no-explicit-any

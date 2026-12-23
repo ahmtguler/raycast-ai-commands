@@ -31,7 +31,7 @@
         {
           "name": "quickModel",
           "title": "Quick AI Model",
-          "description": "The AI service and model for Quick AI.",
+          "description": "The AI service and model for Quick AI. Each name uses the version its command line tool offers.",
           "type": "dropdown",
           "required": false,
           "default": "claude:sonnet",
@@ -53,20 +53,20 @@
               "value": "claude:fable"
             },
             {
-              "title": "ChatGPT Default",
-              "value": "chatgpt:"
+              "title": "ChatGPT Luna",
+              "value": "chatgpt:luna"
             },
             {
-              "title": "ChatGPT GPT-6 Luna",
-              "value": "chatgpt:gpt-6-luna"
+              "title": "ChatGPT Terra",
+              "value": "chatgpt:terra"
             },
             {
-              "title": "ChatGPT GPT-6.2 Sol",
-              "value": "chatgpt:gpt-6.2-sol"
+              "title": "ChatGPT Sol",
+              "value": "chatgpt:sol"
             },
             {
-              "title": "ChatGPT GPT-6.3 Astra",
-              "value": "chatgpt:gpt-6.3-astra"
+              "title": "ChatGPT Astra",
+              "value": "chatgpt:astra"
             }
           ]
         },
@@ -162,7 +162,7 @@
     {
       "name": "grammarModel",
       "title": "Fix Grammar Model",
-      "description": "The AI service and model for Quick Fix and Fix Grammar.",
+      "description": "The AI service and model for Quick Fix and Fix Grammar. Each name uses the version its command line tool offers.",
       "type": "dropdown",
       "required": false,
       "default": "claude:haiku",
@@ -184,20 +184,20 @@
           "value": "claude:fable"
         },
         {
-          "title": "ChatGPT Default",
-          "value": "chatgpt:"
+          "title": "ChatGPT Luna",
+          "value": "chatgpt:luna"
         },
         {
-          "title": "ChatGPT GPT-6 Luna",
-          "value": "chatgpt:gpt-6-luna"
+          "title": "ChatGPT Terra",
+          "value": "chatgpt:terra"
         },
         {
-          "title": "ChatGPT GPT-6.2 Sol",
-          "value": "chatgpt:gpt-6.2-sol"
+          "title": "ChatGPT Sol",
+          "value": "chatgpt:sol"
         },
         {
-          "title": "ChatGPT GPT-6.3 Astra",
-          "value": "chatgpt:gpt-6.3-astra"
+          "title": "ChatGPT Astra",
+          "value": "chatgpt:astra"
         }
       ]
     },
@@ -234,7 +234,7 @@
     {
       "name": "improveModel",
       "title": "Improve Writing Model",
-      "description": "The AI service and model for Improve Writing.",
+      "description": "The AI service and model for Improve Writing. Each name uses the version its command line tool offers.",
       "type": "dropdown",
       "required": false,
       "default": "claude:sonnet",
@@ -256,20 +256,20 @@
           "value": "claude:fable"
         },
         {
-          "title": "ChatGPT Default",
-          "value": "chatgpt:"
+          "title": "ChatGPT Luna",
+          "value": "chatgpt:luna"
         },
         {
-          "title": "ChatGPT GPT-6 Luna",
-          "value": "chatgpt:gpt-6-luna"
+          "title": "ChatGPT Terra",
+          "value": "chatgpt:terra"
         },
         {
-          "title": "ChatGPT GPT-6.2 Sol",
-          "value": "chatgpt:gpt-6.2-sol"
+          "title": "ChatGPT Sol",
+          "value": "chatgpt:sol"
         },
         {
-          "title": "ChatGPT GPT-6.3 Astra",
-          "value": "chatgpt:gpt-6.3-astra"
+          "title": "ChatGPT Astra",
+          "value": "chatgpt:astra"
         }
       ]
     },

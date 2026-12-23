@@ -26,6 +26,9 @@ Then pick a model for each job in the extension's settings. You can mix services
 such as one for quick fixes and another for questions. If a tool isn't found
 automatically, set its path there too.
 
+Model names have no versions: Claude Code picks the version for its models, and for
+ChatGPT the newest one Codex lists is used.
+
 ### Shortcuts
 
 - **Quick AI:** assign a hotkey, or run **Add to Fallbacks** on it from Raycast's
