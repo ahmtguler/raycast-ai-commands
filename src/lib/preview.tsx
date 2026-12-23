@@ -3,6 +3,7 @@ import { usePromise } from "@raycast/utils";
 import { useRef, useState } from "react";
 import { rewrite } from "./claude";
 import { diffImage } from "./diff-image";
+import { literalMarkdown } from "./literal-markdown";
 import type { Task } from "./prompts";
 import { readSelection } from "./selection";
 
@@ -32,13 +33,13 @@ export function Preview({ task, title, progress, showChanges }: Props) {
   if (isLoading) {
     // Keep the progress message, also while trying again.
   } else if (error) {
-    markdown = `## Couldn't edit the text\n\n${error.message}`;
+    markdown = `## Couldn't edit the text\n\n${literalMarkdown(error.message)}`;
   } else if (data && data.edited === data.original) {
-    markdown = `**No changes needed**\n\n${data.original}`;
+    markdown = `**No changes needed**\n\n${literalMarkdown(data.original)}`;
   } else if (data) {
     markdown = changesVisible
       ? `![Changes](${diffImage(data.original, data.edited, environment.appearance)})`
-      : data.edited;
+      : literalMarkdown(data.edited);
   }
 
   return (
