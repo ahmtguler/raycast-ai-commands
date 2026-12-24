@@ -46,9 +46,13 @@ export async function rewrite(task: Task, text: string, { signal, instruction }:
  * That must never be pasted, so an answer with a part of it left is refused.
  */
 function withoutReminders(answer: string, original: string): string {
+  const blocks = /<system-reminder>[\s\S]*?<\/system-reminder>/gi;
   const mentions = (text: string) => text.match(/system-reminder/gi)?.length ?? 0;
   const expected = mentions(original); // Not zero when the author is writing about the tag.
-  const clean = expected ? answer : answer.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/gi, "").trim();
-  if (mentions(clean) > expected) throw new Error("The model returned more than the edited text. Try again.");
+  const clean = expected ? answer : answer.replace(blocks, "").trim();
+  const isForeign = (block: string) => !original.includes(block);
+  if (mentions(clean) > expected || clean.match(blocks)?.some(isForeign)) {
+    throw new Error("The model returned more than the edited text. Try again.");
+  }
   return clean;
 }

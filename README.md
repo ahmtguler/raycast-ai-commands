@@ -46,7 +46,7 @@ ChatGPT the newest one Codex lists is used.
 - Quick Fix uses the Fix Grammar model, and Edit with Instruction the Improve
   Writing model.
 - To ask about text you are only reading, use ⌘Return in Quick AI. The other commands
-  replace the text.
+  replace the text. A chat that includes selected text doesn't search the web.
 - Results are pasted as plain text, so bold text and links in the replaced part
   are lost.
 - If you switch apps, type or click elsewhere while a command runs, the result is

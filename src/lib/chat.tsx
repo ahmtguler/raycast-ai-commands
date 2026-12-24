@@ -74,6 +74,8 @@ export function Chat({ question }: { question?: string }) {
       quickEffort: string;
       webSearch: boolean;
     }>();
+    // Selected text is often written by someone else, and must not decide what is sent to the web.
+    const hasSelection = [...earlier, turn].some(({ selection }) => selection);
     request.current?.abort();
     const { signal } = (request.current = new AbortController());
     try {
@@ -81,7 +83,7 @@ export function Chat({ question }: { question?: string }) {
         {
           model: quickModel,
           effort: quickEffort,
-          webSearch,
+          webSearch: webSearch && !hasSelection,
           system: quickAIPrompt(),
           prompt: transcript(turn, earlier),
         },
@@ -221,7 +223,8 @@ export function Chat({ question }: { question?: string }) {
 
 function render({ question, selection, answer, status, error }: Turn): string {
   const parts = [`**${literalMarkdown(question.replace(/\s+/g, " "))}**`];
-  if (selection) parts.push(`*With ${selection.length.toLocaleString("en-US")} characters of selected text*`);
+  if (selection)
+    parts.push(`*With ${selection.length.toLocaleString("en-US")} characters of selected text, without web search*`);
   if (answer) parts.push(withoutImages(answer));
   if (status === "loading" && !answer) parts.push("*Thinking…*");
   if (status === "stopped") parts.push("*Stopped*");
