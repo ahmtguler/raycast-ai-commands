@@ -109,7 +109,13 @@ function findCommand(provider: Provider): string {
 
 function environmentFor(provider: Provider, command: string): NodeJS.ProcessEnv {
   const path = [dirname(command), ...FOLDERS, process.env.PATH ?? "/usr/bin:/bin"].join(delimiter);
-  const env: NodeJS.ProcessEnv = { ...process.env, HOME: homedir(), USER: userInfo().username, PATH: path };
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    HOME: homedir(),
+    USER: userInfo().username,
+    PATH: path,
+    ...provider.env,
+  };
   for (const key of provider.apiKeys) delete env[key];
   return env;
 }

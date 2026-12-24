@@ -1,7 +1,7 @@
 import { Clipboard, closeMainWindow, getFrontmostApplication, showHUD, showToast, Toast } from "@raycast/api";
 import { rewrite } from "./rewrite";
 import type { Task } from "./prompts";
-import { readField, readSelection, selectField } from "./selection";
+import { deselect, readField, readSelection, selectField } from "./selection";
 
 type Target = "selection" | "field" | "selection-or-field";
 
@@ -35,8 +35,9 @@ export async function replaceSelection(task: Task, progress: string, target: Tar
       // Pasting now would put the text in whichever app the user moved to.
       await Clipboard.copy(edited);
       await showHUD("You switched apps, so the result was copied instead");
-    } else if (wholeField && (await selectField()) !== original) {
-      // The field was edited in the meantime, so replacing it would lose what the user typed.
+    } else if ((await (wholeField ? selectField() : readSelection()).catch(() => "")) !== original) {
+      // The user typed or clicked elsewhere, so pasting would lose text or put the result in the wrong place.
+      if (wholeField) await deselect();
       await Clipboard.copy(edited);
       await showHUD("The text changed, so the result was copied instead");
     } else {

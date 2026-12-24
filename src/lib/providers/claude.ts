@@ -6,6 +6,12 @@ export const claude: Provider = {
   pathPreference: "claudePath",
   signIn: "claude",
   apiKeys: ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"],
+  env: {
+    // Skip the lookups before a request and the telemetry after it, which take longer than a short edit.
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
+    // The default of 10 keeps retrying for minutes without a connection.
+    CLAUDE_CODE_MAX_RETRIES: "2",
+  },
 
   args({ model, effort, system, webSearch }) {
     const tools = webSearch ? "WebSearch" : "";

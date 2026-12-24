@@ -23,6 +23,8 @@ export interface Provider {
   signIn: string;
   /** API keys that would be billed instead of the user's plan. */
   apiKeys: string[];
+  /** Extra environment variables for the command line tool. */
+  env?: Record<string, string>;
   /** Turn a name from the settings, such as "sol", into one the CLI accepts, when it has no short names itself. */
   resolveModel?(name: string, run: (args: string[]) => Promise<string>): Promise<string>;
   args(request: ProviderRequest): string[];

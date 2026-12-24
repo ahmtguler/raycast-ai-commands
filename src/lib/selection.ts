@@ -18,13 +18,18 @@ export async function selectField(): Promise<string> {
   return text;
 }
 
-/** Read the whole field, leaving the cursor at its end so that typing can't erase the text. */
+/** Read the whole field, leaving the cursor at its end. */
 export async function readField(): Promise<string> {
   const text = await selectField();
-  await press(`key code ${RIGHT_ARROW}`);
+  await deselect();
   // Select All in an editor or on a web page takes the whole document, which is never meant here.
   if (text.length > MAX_FIELD_LENGTH) throw new Error("This field is too long. Select the part to fix.");
   return text;
+}
+
+/** Move the cursor to the end of the selection, so that typing can't erase the text. */
+export async function deselect() {
+  await press(`key code ${RIGHT_ARROW}`);
 }
 
 async function press(keys: string) {

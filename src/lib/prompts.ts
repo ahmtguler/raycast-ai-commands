@@ -6,7 +6,8 @@ The text may be a fragment, a single word, code, or already correct. If there is
 Output only the edited text, without the tags, quotes around it, or any commentary.`;
 
 export const PROMPTS = {
-  grammar: `You are a careful proofreader. Correct every mistake in a text: each misspelled word, missing word or article, grammar error, and wrong or missing punctuation or capital letter. Go through it word by word so that no typo is left. Where nothing is wrong, keep the author's wording and tone.\n${RULES}`,
+  grammar: `You are a careful proofreader. Correct every mistake in a text: each misspelled word, missing word or article, grammar error, and wrong or missing punctuation or capital letter. Go through it word by word so that no typo is left. Where nothing is wrong, keep the author's wording and tone. Chat abbreviations and slang such as idk, tmrw, tbh, gonna and lol are wording, not mistakes: keep them as written.
+For example, "idk why its slow, gonna chek tmrw. i work on it since 2 days lol" becomes "Idk why it's slow, gonna check tmrw. I've been working on it for 2 days lol."\n${RULES}`,
   improve: `Improve the writing of a text: make it clear, concise and natural, and fix every mistake. Keep the author's voice and level of formality. Do not add information.\n${RULES}`,
 };
 

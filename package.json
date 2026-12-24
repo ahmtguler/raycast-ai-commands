@@ -165,7 +165,7 @@
       "description": "The AI service and model for Quick Fix and Fix Grammar. Each name uses the version its command line tool offers.",
       "type": "dropdown",
       "required": false,
-      "default": "claude:haiku",
+      "default": "claude:sonnet",
       "data": [
         {
           "title": "Claude Haiku",
