@@ -144,6 +144,21 @@
       "mode": "view"
     },
     {
+      "name": "edit",
+      "icon": "improve.png",
+      "title": "Edit with Instruction",
+      "description": "Tell AI what to do with the selected text, such as make shorter or translate to Turkish, and replace it.",
+      "mode": "no-view",
+      "arguments": [
+        {
+          "name": "instruction",
+          "placeholder": "make shorter",
+          "type": "text",
+          "required": true
+        }
+      ]
+    },
+    {
       "name": "improve-writing",
       "icon": "improve.png",
       "title": "Improve Writing",
@@ -234,7 +249,7 @@
     {
       "name": "improveModel",
       "title": "Improve Writing Model",
-      "description": "The AI service and model for Improve Writing. Each name uses the version its command line tool offers.",
+      "description": "The AI service and model for Improve Writing and Edit with Instruction. Each name uses the version its command line tool offers.",
       "type": "dropdown",
       "required": false,
       "default": "claude:sonnet",

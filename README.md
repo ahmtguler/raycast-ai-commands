@@ -5,10 +5,11 @@ you already pay for. No API key and no extra subscription.
 
 | Command | What it does |
 | --- | --- |
-| Quick AI | A quick chat in Raycast with web search: type, press Return, keep typing to reply |
+| Quick AI | A quick chat in Raycast with web search: type, press Return, keep typing to reply. ⌘Return includes the selected text, ⌘J continues in the Claude app |
 | Quick Fix | Fixes the whole text field, or the selection if there is one |
 | Fix Grammar | Fixes the selected text and replaces it |
 | Fix Grammar with Preview | Shows the changes in red and green first |
+| Edit with Instruction | Does what you type to the selected text, such as "make shorter" or "translate to Turkish" |
 | Improve Writing | Rewrites the selected text and replaces it |
 | Improve Writing with Preview | Shows the new text first (⌘D shows the changes) |
 
@@ -36,10 +37,16 @@ ChatGPT the newest one Codex lists is used.
 - **Quick Fix:** double right Shift works well. Raycast's own Quick Fix uses it by
   default, so remove it there first. The command presses ⌘A for you, so macOS may
   ask to let Raycast control System Events.
+- **Your own commands:** select Edit with Instruction in Raycast, type an instruction,
+  press ⌘K, choose **Configure Deeplink…** and then **Create Quicklink**. Give the
+  quicklink a name and a hotkey, and it works like a command of its own.
 
 ## Good to know
 
-- Quick Fix uses the Fix Grammar model.
+- Quick Fix uses the Fix Grammar model, and Edit with Instruction the Improve
+  Writing model.
+- To ask about text you are only reading, use ⌘Return in Quick AI. The other commands
+  replace the text.
 - Results are pasted as plain text, so bold text and links in the replaced part
   are lost.
 - If you switch apps, type or click elsewhere while a command runs, the result is

@@ -1,7 +1,7 @@
 {
   "include": ["src/**/*", "raycast-env.d.ts"],
   "compilerOptions": {
-    "lib": ["ES2023"],
+    "lib": ["ES2024"],
     "module": "commonjs",
     "target": "ES2023",
     "strict": true,

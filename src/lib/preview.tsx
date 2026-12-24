@@ -23,7 +23,7 @@ export function Preview({ task, title, progress, showChanges }: Props) {
     async (task: Task) => {
       const signal = abortable.current?.signal;
       const original = (selection.current ??= await readSelection());
-      return { original, edited: await rewrite(task, original, signal) };
+      return { original, edited: await rewrite(task, original, { signal }) };
     },
     [task],
     { abortable, failureToastOptions: { title: "Couldn't edit the text" } },

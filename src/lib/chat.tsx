@@ -8,10 +8,12 @@ import {
   List,
   openCommandPreferences,
 } from "@raycast/api";
+import { showFailureToast } from "@raycast/utils";
 import { useEffect, useRef, useState } from "react";
 import { ask } from "./ask";
 import { literalMarkdown, withoutImages } from "./literal-markdown";
 import { quickAIPrompt } from "./prompts";
+import { readSelection } from "./selection";
 
 interface Turn {
   id: string;
@@ -19,11 +21,19 @@ interface Turn {
   answer: string;
   status: "loading" | "done" | "stopped" | "failed";
   error?: string;
+  /** Text selected in the app behind Raycast, sent along with the question. */
+  selection?: string;
 }
 
 const ICONS = { loading: Icon.CircleProgress, done: Icon.SpeechBubble, stopped: Icon.Stop, failed: Icon.Warning };
 
-const newTurn = (id: number, question: string): Turn => ({ id: String(id), question, answer: "", status: "loading" });
+const newTurn = (id: number, question: string, selection?: string): Turn => ({
+  id: String(id),
+  question,
+  selection,
+  answer: "",
+  status: "loading",
+});
 
 /** A chat with the search bar as its input. The newest question is on top. */
 export function Chat({ question }: { question?: string }) {
@@ -33,6 +43,10 @@ export function Chat({ question }: { question?: string }) {
   const prefilled = useRef(question);
   const nextId = useRef(2);
   const request = useRef<AbortController>(null);
+  const [isReading, setIsReading] = useState(false);
+  // The chat can change while the selection is being read, so sending needs the current turns.
+  const currentTurns = useRef(turns);
+  currentTurns.current = turns;
   const latest = turns.at(-1);
   const isLoading = latest?.status === "loading";
   const draft = text.trim();
@@ -69,7 +83,7 @@ export function Chat({ question }: { question?: string }) {
           effort: quickEffort,
           webSearch,
           system: quickAIPrompt(),
-          prompt: transcript(turn.question, earlier),
+          prompt: transcript(turn, earlier),
         },
         { signal, onText: (answer) => !signal.aborted && update(turn.id, { answer }) },
       );
@@ -80,16 +94,29 @@ export function Chat({ question }: { question?: string }) {
     }
   }
 
-  function send() {
-    const turn = newTurn(nextId.current++, draft);
-    setText("");
-    setTurns([...turns, turn]);
+  function send(question: string, selection?: string) {
+    const turn = newTurn(nextId.current++, question, selection);
+    const earlier = currentTurns.current;
+    setTurns((turns) => [...turns, turn]);
     setSelectedId(turn.id);
-    run(turn, turns);
+    run(turn, earlier);
+  }
+
+  async function sendWithSelection() {
+    setIsReading(true);
+    setText("");
+    try {
+      send(draft, await readSelection());
+    } catch (error) {
+      setText((text) => text || draft);
+      showFailureToast(error, { title: "Couldn't read the selected text" });
+    } finally {
+      setIsReading(false);
+    }
   }
 
   function retry(turn: Turn) {
-    const again = newTurn(nextId.current++, turn.question);
+    const again = newTurn(nextId.current++, turn.question, turn.selection);
     const earlier = turns.slice(0, -1);
     setTurns([...earlier, again]);
     setSelectedId(again.id);
@@ -102,7 +129,19 @@ export function Chat({ question }: { question?: string }) {
     setTurns([]);
   }
 
-  const sendAction = draft && <Action title="Send" icon={Icon.ArrowUp} onAction={send} />;
+  const sendActions = draft && !isReading && (
+    <>
+      <Action
+        title="Send"
+        icon={Icon.ArrowUp}
+        onAction={() => {
+          setText("");
+          send(draft);
+        }}
+      />
+      <Action title="Send with Selected Text" icon={Icon.Text} onAction={sendWithSelection} />
+    </>
+  );
   const settingsAction = (
     <Action title="Change Model or Reasoning" icon={Icon.Gear} onAction={() => openCommandPreferences()} />
   );
@@ -110,7 +149,7 @@ export function Chat({ question }: { question?: string }) {
   return (
     <List
       navigationTitle="Quick AI"
-      isLoading={isLoading}
+      isLoading={isLoading || isReading}
       isShowingDetail={turns.length > 0}
       filtering={false}
       searchText={text}
@@ -122,10 +161,10 @@ export function Chat({ question }: { question?: string }) {
       <List.EmptyView
         icon={Icon.Stars}
         title="Ask anything"
-        description="Type a question and press Return"
+        description="Press Return to send, or ⌘ Return to include the text selected in your app"
         actions={
           <ActionPanel>
-            {sendAction}
+            {sendActions}
             {settingsAction}
           </ActionPanel>
         }
@@ -139,7 +178,7 @@ export function Chat({ question }: { question?: string }) {
           detail={<List.Item.Detail markdown={render(turn)} />}
           actions={
             <ActionPanel>
-              {sendAction}
+              {sendActions}
               {turn.answer && turn.status !== "loading" && (
                 <>
                   <Action.Paste title="Paste Answer" content={turn.answer} />
@@ -147,7 +186,7 @@ export function Chat({ question }: { question?: string }) {
                 </>
               )}
               {isLoading && <Action title="Stop" icon={Icon.Stop} onAction={() => request.current?.abort()} />}
-              {turn === latest && !isLoading && (
+              {turn === latest && !isLoading && !isReading && (
                 <Action
                   title="Try Again"
                   icon={Icon.ArrowClockwise}
@@ -155,7 +194,22 @@ export function Chat({ question }: { question?: string }) {
                   onAction={() => retry(turn)}
                 />
               )}
-              <Action title="New Chat" icon={Icon.Plus} shortcut={Keyboard.Shortcut.Common.New} onAction={startOver} />
+              {turn.answer && !isLoading && (
+                <Action.Open
+                  title="Continue in Claude"
+                  icon={Icon.ArrowNe}
+                  shortcut={{ modifiers: ["cmd"], key: "j" }}
+                  target={claudeLink(turns)}
+                />
+              )}
+              {!isReading && (
+                <Action
+                  title="New Chat"
+                  icon={Icon.Plus}
+                  shortcut={Keyboard.Shortcut.Common.New}
+                  onAction={startOver}
+                />
+              )}
               {settingsAction}
             </ActionPanel>
           }
@@ -165,8 +219,9 @@ export function Chat({ question }: { question?: string }) {
   );
 }
 
-function render({ question, answer, status, error }: Turn): string {
+function render({ question, selection, answer, status, error }: Turn): string {
   const parts = [`**${literalMarkdown(question.replace(/\s+/g, " "))}**`];
+  if (selection) parts.push(`*With ${selection.length.toLocaleString("en-US")} characters of selected text*`);
   if (answer) parts.push(withoutImages(answer));
   if (status === "loading" && !answer) parts.push("*Thinking…*");
   if (status === "stopped") parts.push("*Stopped*");
@@ -174,9 +229,20 @@ function render({ question, answer, status, error }: Turn): string {
   return parts.join("\n\n");
 }
 
-function transcript(question: string, turns: Turn[]): string {
-  const earlier = turns.filter(({ answer }) => answer);
-  if (!earlier.length) return question;
-  const history = earlier.map(({ question, answer }) => `User: ${question}\n\nAssistant: ${answer}`).join("\n\n");
-  return `<conversation>\n${history}\n</conversation>\n\nAnswer the user's next message:\n\n${question}`;
+const message = ({ question, selection }: Turn) =>
+  selection ? `${question}\n\n<selected_text>\n${selection}\n</selected_text>` : question;
+
+const history = (turns: Turn[]) =>
+  turns.map((turn) => `User: ${message(turn)}${turn.answer && `\n\nAssistant: ${turn.answer}`}`).join("\n\n");
+
+function transcript(turn: Turn, earlier: Turn[]): string {
+  if (!earlier.length) return message(turn);
+  return `<conversation>\n${history(earlier)}\n</conversation>\n\nAnswer the user's next message:\n\n${message(turn)}`;
+}
+
+/** Opens the Claude app with the chat in its message box, not sent yet. The app keeps about 14,000 characters. */
+function claudeLink(turns: Turn[]): string {
+  // The end of the chat matters most. The cut can split an emoji, which can't be put in a link.
+  const chat = history(turns).slice(-13_000).toWellFormed();
+  return `claude://claude.ai/new?q=${encodeURIComponent(`Continue this conversation:\n\n${chat}`)}`;
 }

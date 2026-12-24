@@ -7,6 +7,8 @@ export const claude: Provider = {
   signIn: "claude",
   apiKeys: ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"],
   env: {
+    // Otherwise "@/path/to/file" in the text makes it read that file and send it along.
+    CLAUDE_CODE_DISABLE_ATTACHMENTS: "1",
     // Skip the lookups before a request and the telemetry after it, which take longer than a short edit.
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
     // The default of 10 keeps retrying for minutes without a connection.

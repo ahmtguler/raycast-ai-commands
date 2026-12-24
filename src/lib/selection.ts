@@ -27,6 +27,13 @@ export async function readField(): Promise<string> {
   return text;
 }
 
+/** Seconds since the last key press, or Infinity if that can't be read. */
+export async function secondsSinceTyping(): Promise<number> {
+  const script = 'ObjC.import("CoreGraphics"); $.CGEventSourceSecondsSinceLastEventType(1, 10)';
+  const seconds = await runAppleScript(script, { language: "JavaScript" }).catch(() => "");
+  return parseFloat(seconds) || Infinity;
+}
+
 /** Move the cursor to the end of the selection, so that typing can't erase the text. */
 export async function deselect() {
   await press(`key code ${RIGHT_ARROW}`);
