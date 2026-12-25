@@ -2,6 +2,7 @@ import {
   Action,
   ActionPanel,
   clearSearchBar,
+  Detail,
   getPreferenceValues,
   Icon,
   Keyboard,
@@ -183,8 +184,10 @@ export function Chat({ question }: { question?: string }) {
               {sendActions}
               {turn.answer && turn.status !== "loading" && (
                 <>
-                  <Action.Paste title="Paste Answer" content={turn.answer} />
-                  <Action.CopyToClipboard title="Copy Answer" content={turn.answer} />
+                  <PasteAnswer turn={turn} />
+                  {/* The second action, so ⌘Return opens it while the search bar is empty. */}
+                  <Action.Push title="Show Full Width" icon={Icon.Maximize} target={<FullWidth turn={turn} />} />
+                  <CopyAnswer turn={turn} />
                 </>
               )}
               {isLoading && <Action title="Stop" icon={Icon.Stop} onAction={() => request.current?.abort()} />}
@@ -218,6 +221,28 @@ export function Chat({ question }: { question?: string }) {
         />
       ))}
     </List>
+  );
+}
+
+const PasteAnswer = ({ turn }: { turn: Turn }) => <Action.Paste title="Paste Answer" content={turn.answer} />;
+
+const CopyAnswer = ({ turn }: { turn: Turn }) => (
+  <Action.CopyToClipboard title="Copy Answer" content={turn.answer} shortcut={Keyboard.Shortcut.Common.Copy} />
+);
+
+/** One finished answer without the list beside it. Esc goes back to the chat. */
+function FullWidth({ turn }: { turn: Turn }) {
+  return (
+    <Detail
+      navigationTitle="Quick AI"
+      markdown={render(turn)}
+      actions={
+        <ActionPanel>
+          <PasteAnswer turn={turn} />
+          <CopyAnswer turn={turn} />
+        </ActionPanel>
+      }
+    />
   );
 }
 
